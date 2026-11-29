@@ -1,0 +1,203 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="980" viewBox="0 0 1400 980" role="img" aria-labelledby="title desc">
+  <title id="title">RAG 检索链路 Retrieval</title>
+  <desc id="desc">问题经改写召回融合精排到上下文产出的完整检索链路</desc>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 1 L9 5 L0 9 z" fill="#44403c"/>
+    </marker>
+    <marker id="arr-dash" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 1 L9 5 L0 9 z" fill="#a8a29e"/>
+    </marker>
+    <marker id="arr-back" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 1 L9 5 L0 9 z" fill="#ea580c"/>
+    </marker>
+    <style>
+      .f{font-family:ui-sans-serif,system-ui,-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+    </style>
+  </defs>
+
+  <rect width="1400" height="980" fill="#f7f6f3"/>
+  <text class="f" x="700" y="36" text-anchor="middle" fill="#1c1917" font-size="20" font-weight="700">RAG 检索链路 · Retrieval</text>
+  <text class="f" x="700" y="58" text-anchor="middle" fill="#78716c" font-size="12">粗召回求全 → 精排求准｜先看命中原文再怪模型｜默认：改写 → 混检+acl → RRF → Rerank → contexts</text>
+
+  <!-- 1 Query -->
+  <rect x="24" y="84" width="130" height="300" rx="14" fill="#f5f5f4" stroke="#a8a29e" stroke-width="2"/>
+  <text class="f" x="89" y="110" text-anchor="middle" fill="#57534e" font-size="12" font-weight="700">① 输入</text>
+  <rect x="40" y="126" width="98" height="44" rx="10" fill="#44403c"/>
+  <text class="f" x="89" y="153" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">用户问题</text>
+  <text class="f" x="89" y="190" text-anchor="middle" fill="#57534e" font-size="11">口语 / 指代</text>
+  <text class="f" x="89" y="208" text-anchor="middle" fill="#57534e" font-size="11">专名 / 编号</text>
+  <text class="f" x="89" y="226" text-anchor="middle" fill="#57534e" font-size="11">多跳 / 库外</text>
+  <text class="f" x="89" y="258" text-anchor="middle" fill="#78716c" font-size="10">+ 多轮历史</text>
+  <text class="f" x="89" y="290" text-anchor="middle" fill="#44403c" font-size="10">是什么：Query</text>
+  <text class="f" x="89" y="320" text-anchor="middle" fill="#78716c" font-size="10">形态决定</text>
+  <text class="f" x="89" y="336" text-anchor="middle" fill="#78716c" font-size="10">前置手段</text>
+  <text class="f" x="89" y="362" text-anchor="middle" fill="#a8a29e" font-size="10">灰 · 输入</text>
+
+  <line x1="154" y1="230" x2="178" y2="230" stroke="#44403c" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- 2 Query side -->
+  <rect x="184" y="84" width="200" height="300" rx="14" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+  <rect x="184" y="84" width="8" height="300" rx="2" fill="#ea580c"/>
+  <text class="f" x="284" y="110" text-anchor="middle" fill="#9a3412" font-size="12" font-weight="700">② 检索前 Query</text>
+  <rect x="200" y="122" width="168" height="26" rx="6" fill="#ea580c"/>
+  <text class="f" x="284" y="140" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">指代消解</text>
+  <rect x="200" y="154" width="168" height="26" rx="6" fill="#f97316"/>
+  <text class="f" x="284" y="172" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">路由 fact/graph/agent</text>
+  <rect x="200" y="186" width="168" height="26" rx="6" fill="#fb923c"/>
+  <text class="f" x="284" y="204" text-anchor="middle" fill="#7c2d12" font-size="11" font-weight="700">LLM 改写 · 禁编造</text>
+  <rect x="200" y="218" width="80" height="26" rx="6" fill="#fdba74"/>
+  <text class="f" x="240" y="236" text-anchor="middle" fill="#7c2d12" font-size="10" font-weight="700">多查询</text>
+  <rect x="288" y="218" width="80" height="26" rx="6" fill="#fed7aa"/>
+  <text class="f" x="328" y="236" text-anchor="middle" fill="#7c2d12" font-size="10" font-weight="700">Self-Query</text>
+  <rect x="200" y="250" width="80" height="26" rx="6" fill="#ffedd5"/>
+  <text class="f" x="240" y="268" text-anchor="middle" fill="#9a3412" font-size="10" font-weight="700">HyDE</text>
+  <rect x="288" y="250" width="80" height="26" rx="6" fill="#ffedd5"/>
+  <text class="f" x="328" y="268" text-anchor="middle" fill="#9a3412" font-size="10" font-weight="700">子查询</text>
+  <text class="f" x="284" y="298" text-anchor="middle" fill="#c2410c" font-size="10">默认：消解+改写</text>
+  <text class="f" x="284" y="314" text-anchor="middle" fill="#c2410c" font-size="10">改写 query 写日志</text>
+  <text class="f" x="284" y="338" text-anchor="middle" fill="#78716c" font-size="10">权衡：多查询≈倍数成本</text>
+  <text class="f" x="284" y="354" text-anchor="middle" fill="#78716c" font-size="10">HyDE 贵易带偏非默认</text>
+  <text class="f" x="284" y="370" text-anchor="middle" fill="#a8a29e" font-size="10">橙 · 问句整形</text>
+
+  <line x1="384" y1="230" x2="408" y2="230" stroke="#44403c" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- 3 Recall -->
+  <rect x="414" y="84" width="280" height="300" rx="14" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+  <rect x="414" y="84" width="8" height="300" rx="2" fill="#7c3aed"/>
+  <text class="f" x="554" y="110" text-anchor="middle" fill="#5b21b6" font-size="12" font-weight="700">③ 召回 · 求全</text>
+
+  <rect x="434" y="126" width="110" height="70" rx="10" fill="#7c3aed"/>
+  <text class="f" x="489" y="156" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">稠密向量</text>
+  <text class="f" x="489" y="176" text-anchor="middle" fill="#ede9fe" font-size="10">同一 Embedding</text>
+
+  <rect x="564" y="126" width="110" height="70" rx="10" fill="#8b5cf6"/>
+  <text class="f" x="619" y="156" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">稀疏 BM25</text>
+  <text class="f" x="619" y="176" text-anchor="middle" fill="#ede9fe" font-size="10">编号/专名</text>
+
+  <rect x="434" y="208" width="240" height="36" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+  <text class="f" x="554" y="231" text-anchor="middle" fill="#5b21b6" font-size="12" font-weight="700">acl / 来源 / 时间 filter · 检索时做</text>
+
+  <rect x="434" y="254" width="240" height="28" rx="7" fill="#c4b5fd"/>
+  <text class="f" x="554" y="273" text-anchor="middle" fill="#4c1d95" font-size="11" font-weight="700">可选：图谱邻接扩展</text>
+
+  <text class="f" x="554" y="304" text-anchor="middle" fill="#6d28d9" font-size="10">各路 limit≈20｜勿先全库后丢</text>
+  <text class="f" x="554" y="324" text-anchor="middle" fill="#64748b" font-size="10">权衡：只向量弱字面；只词弱同义</text>
+  <text class="f" x="554" y="344" text-anchor="middle" fill="#64748b" font-size="10">混检多维护但对编号往往必要</text>
+  <text class="f" x="554" y="366" text-anchor="middle" fill="#64748b" font-size="10">紫 · 捞候选</text>
+
+  <line x1="694" y1="230" x2="718" y2="230" stroke="#44403c" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- 4 Fuse -->
+  <rect x="724" y="84" width="150" height="300" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+  <rect x="724" y="84" width="8" height="300" rx="2" fill="#059669"/>
+  <text class="f" x="799" y="110" text-anchor="middle" fill="#065f46" font-size="12" font-weight="700">④ 融合</text>
+  <rect x="740" y="136" width="118" height="44" rx="10" fill="#059669"/>
+  <text class="f" x="799" y="156" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">RRF</text>
+  <text class="f" x="799" y="172" text-anchor="middle" fill="#d1fae5" font-size="10">k=60</text>
+  <text class="f" x="799" y="210" text-anchor="middle" fill="#047857" font-size="11">1/(k+rank) 求和</text>
+  <text class="f" x="799" y="230" text-anchor="middle" fill="#047857" font-size="11">去重 · 得候选集</text>
+  <text class="f" x="799" y="268" text-anchor="middle" fill="#065f46" font-size="10">是什么：多路合成</text>
+  <text class="f" x="799" y="292" text-anchor="middle" fill="#64748b" font-size="10">权衡：RRF 免校准</text>
+  <text class="f" x="799" y="308" text-anchor="middle" fill="#64748b" font-size="10">量纲；加权要调权</text>
+  <text class="f" x="799" y="348" text-anchor="middle" fill="#64748b" font-size="10">绿 · 合成</text>
+  <text class="f" x="799" y="366" text-anchor="middle" fill="#a8a29e" font-size="10"> </text>
+
+  <line x1="874" y1="230" x2="898" y2="230" stroke="#44403c" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- 5 Rerank -->
+  <rect x="904" y="84" width="150" height="300" rx="14" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <rect x="904" y="84" width="8" height="300" rx="2" fill="#2563eb"/>
+  <text class="f" x="979" y="110" text-anchor="middle" fill="#1e40af" font-size="12" font-weight="700">⑤ 精排</text>
+  <rect x="920" y="130" width="118" height="44" rx="10" fill="#2563eb"/>
+  <text class="f" x="979" y="150" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">Rerank</text>
+  <text class="f" x="979" y="166" text-anchor="middle" fill="#dbeafe" font-size="10">Cross-Encoder</text>
+  <rect x="920" y="186" width="118" height="36" rx="8" fill="#3b82f6"/>
+  <text class="f" x="979" y="209" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">留 Top-3～5</text>
+  <text class="f" x="979" y="246" text-anchor="middle" fill="#1e40af" font-size="10">候选 20～50</text>
+  <text class="f" x="979" y="264" text-anchor="middle" fill="#1e40af" font-size="10">召回空则救不回</text>
+  <text class="f" x="979" y="296" text-anchor="middle" fill="#64748b" font-size="10">权衡：换延迟费用</text>
+  <text class="f" x="979" y="312" text-anchor="middle" fill="#64748b" font-size="10">分高≠事实正确</text>
+  <text class="f" x="979" y="348" text-anchor="middle" fill="#64748b" font-size="10">蓝 · 求准</text>
+
+  <line x1="1054" y1="230" x2="1078" y2="230" stroke="#44403c" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- 6 Context -->
+  <rect x="1084" y="84" width="150" height="300" rx="14" fill="#ecfdf5" stroke="#16a34a" stroke-width="2"/>
+  <rect x="1084" y="84" width="8" height="300" rx="2" fill="#16a34a"/>
+  <text class="f" x="1159" y="110" text-anchor="middle" fill="#14532d" font-size="12" font-weight="700">⑥ 上下文</text>
+  <rect x="1100" y="126" width="118" height="28" rx="7" fill="#16a34a"/>
+  <text class="f" x="1159" y="145" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">可选 Parent</text>
+  <rect x="1100" y="160" width="118" height="28" rx="7" fill="#22c55e"/>
+  <text class="f" x="1159" y="179" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">可选压缩</text>
+  <rect x="1100" y="194" width="118" height="40" rx="8" fill="#4ade80"/>
+  <text class="f" x="1159" y="212" text-anchor="middle" fill="#14532d" font-size="11" font-weight="700">编号+来源</text>
+  <text class="f" x="1159" y="228" text-anchor="middle" fill="#14532d" font-size="11" font-weight="700">+ text 块</text>
+  <text class="f" x="1159" y="258" text-anchor="middle" fill="#15803d" font-size="10">先减K/Rerank</text>
+  <text class="f" x="1159" y="274" text-anchor="middle" fill="#15803d" font-size="10">再压缩</text>
+  <text class="f" x="1159" y="304" text-anchor="middle" fill="#64748b" font-size="10">权衡：摘要贵</text>
+  <text class="f" x="1159" y="320" text-anchor="middle" fill="#64748b" font-size="10">可能丢唯一依据</text>
+  <text class="f" x="1159" y="348" text-anchor="middle" fill="#64748b" font-size="10">绿 · 材料</text>
+
+  <line x1="1234" y1="230" x2="1258" y2="230" stroke="#44403c" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- 7 Output -->
+  <rect x="1264" y="84" width="112" height="300" rx="14" fill="#1c1917" stroke="#1c1917" stroke-width="2"/>
+  <text class="f" x="1320" y="120" text-anchor="middle" fill="#e7e5e4" font-size="12" font-weight="700">⑦ 产出</text>
+  <text class="f" x="1320" y="160" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">contexts</text>
+  <text class="f" x="1320" y="190" text-anchor="middle" fill="#a8a29e" font-size="10">有序资料块</text>
+  <text class="f" x="1320" y="230" text-anchor="middle" fill="#d6d3d1" font-size="10">hit_doc_ids</text>
+  <text class="f" x="1320" y="248" text-anchor="middle" fill="#d6d3d1" font-size="10">scores</text>
+  <text class="f" x="1320" y="266" text-anchor="middle" fill="#d6d3d1" font-size="10">改写 query</text>
+  <text class="f" x="1320" y="300" text-anchor="middle" fill="#a8a29e" font-size="10">入观察日志</text>
+  <text class="f" x="1320" y="340" text-anchor="middle" fill="#78716c" font-size="10">交生成侧</text>
+  <text class="f" x="1320" y="362" text-anchor="middle" fill="#a8a29e" font-size="10">黑 · 结果</text>
+
+  <!-- Row 2: agent loop + eval -->
+  <rect x="184" y="416" width="520" height="120" rx="14" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text class="f" x="204" y="444" fill="#9a3412" font-size="13" font-weight="700">⑧ 可选 · Agentic 多步补查</text>
+  <text class="f" x="204" y="470" fill="#44403c" font-size="12">plan → retrieve / tool / finish｜步数 ≤3｜工具白名单｜每步透传 acl｜全程 trace</text>
+  <text class="f" x="204" y="494" fill="#78716c" font-size="11">解决：多跳、先A后B、调 API｜轻量替代：子查询分解｜FAQ 不上（更慢更贵）</text>
+  <text class="f" x="204" y="516" fill="#c2410c" font-size="11">不够则回到召回；产出不足时触发</text>
+  <path d="M1320,384 V400 H444 V416" stroke="#ea580c" stroke-width="1.5" fill="none" stroke-dasharray="4 3" marker-end="url(#arr-back)"/>
+  <path d="M184,476 H160 V230 H178" stroke="#ea580c" stroke-width="1.5" fill="none" stroke-dasharray="4 3" marker-end="url(#arr-back)"/>
+  <text class="f" x="150" y="360" fill="#ea580c" font-size="10">补查</text>
+
+  <rect x="724" y="416" width="652" height="120" rx="14" fill="#fafaf9" stroke="#78716c" stroke-width="2"/>
+  <text class="f" x="744" y="444" fill="#1c1917" font-size="13" font-weight="700">⑨ 可观测 + 检索评测</text>
+  <text class="f" x="744" y="470" fill="#44403c" font-size="12">日志：原Q / 改写Q / hits / scores / route / 检索延迟</text>
+  <text class="f" x="744" y="494" fill="#44403c" font-size="12">指标：Context Recall · Context Precision · 编号/专名子集命中</text>
+  <text class="f" x="744" y="518" fill="#78716c" font-size="11">纪律：一次只开一个开关 A/B｜先看原文再看分数绝对值</text>
+
+  <!-- Decision table -->
+  <rect x="24" y="560" width="1352" height="392" rx="14" fill="#fff" stroke="#d6d3d1" stroke-width="1.5"/>
+  <text class="f" x="48" y="590" fill="#1c1917" font-size="14" font-weight="700">决策速查 · 是什么 / 怎么做 / 方案 / 权衡</text>
+
+  <text class="f" x="48" y="622" fill="#ea580c" font-size="12" font-weight="700">改写/路由</text>
+  <text class="f" x="130" y="622" fill="#44403c" font-size="12">糊问题→可检索句 / 分管道｜消解+改写写日志｜单次/多查询/HyDE/子查询｜乱补实体会带偏；错路由很伤</text>
+
+  <text class="f" x="48" y="650" fill="#7c3aed" font-size="12" font-weight="700">稠密+稀疏</text>
+  <text class="f" x="130" y="650" fill="#44403c" font-size="12">语义近邻 + 字面匹配｜同 Embedding；有编号加 BM25｜只向量 / 只词 / 混检｜混检对编号往往必要</text>
+
+  <text class="f" x="48" y="678" fill="#7c3aed" font-size="12" font-weight="700">Filter</text>
+  <text class="f" x="100" y="678" fill="#44403c" font-size="12">收窄可见集合｜检索时 acl 等条件同时生效｜引擎侧 vs 应用层丢｜应用层丢不安全且易漏</text>
+
+  <text class="f" x="48" y="706" fill="#059669" font-size="12" font-weight="700">RRF</text>
+  <text class="f" x="90" y="706" fill="#44403c" font-size="12">按排名融合多路｜k=60｜RRF vs 加权分｜RRF 不依赖分数量纲，工程更省心</text>
+
+  <text class="f" x="48" y="734" fill="#2563eb" font-size="12" font-weight="700">Rerank</text>
+  <text class="f" x="110" y="734" fill="#44403c" font-size="12">精排最相关｜20～50→留3～5｜不上 / CE / LLM打分｜召回空救不回；换延迟与费用</text>
+
+  <text class="f" x="48" y="762" fill="#16a34a" font-size="12" font-weight="700">上下文</text>
+  <text class="f" x="110" y="762" fill="#44403c" font-size="12">送生成的材料｜编号+来源+text；可选 Parent/压缩｜单Chunk vs 父段 vs 摘要｜先减噪再压缩；摘要可能丢依据</text>
+
+  <text class="f" x="48" y="790" fill="#ea580c" font-size="12" font-weight="700">Agent</text>
+  <text class="f" x="100" y="790" fill="#44403c" font-size="12">多步补查/工具｜≤3步+白名单+acl｜子查询（轻）vs 满Agent｜简单FAQ不上</text>
+
+  <text class="f" x="48" y="818" fill="#1c1917" font-size="12" font-weight="700">症状</text>
+  <text class="f" x="100" y="818" fill="#44403c" font-size="12">专名→混检｜排序差→Rerank｜口语漏→改写｜多跳→子查询/Agent｜关系→Graph｜噪声→减K/精排/过滤</text>
+
+  <text class="f" x="700" y="860" text-anchor="middle" fill="#a8a29e" font-size="11">默认主链：指代消解 → 改写 → (向量+BM25)+acl → RRF → Rerank留3～5 → (可选Parent) → 带编号 contexts</text>
+  <text class="f" x="700" y="882" text-anchor="middle" fill="#a8a29e" font-size="11">颜色：灰输入 · 橙问句侧 · 紫召回 · 绿融合/材料 · 蓝精排 · 黑产出 · 虚线橙=Agent补查回路</text>
+  <text class="f" x="700" y="920" text-anchor="middle" fill="#78716c" font-size="12" font-weight="700">检索目标：捞得到且捞得对（看原文）；增强按症状加，一次只开一个开关</text>
+</svg>

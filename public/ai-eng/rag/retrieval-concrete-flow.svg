@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="1120" viewBox="0 0 1280 1120" role="img" aria-labelledby="title desc">
+  <title id="title">检索全流程 · 调用 LLM / Milvus</title>
+  <desc id="desc">从用户问题到回答：每次调用谁、输入输出是什么；分色标识调用类型</desc>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 1 L9 5 L0 9 z" fill="#292524"/>
+    </marker>
+    <style>
+      .f{font-family:ui-sans-serif,system-ui,-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+    </style>
+  </defs>
+
+  <rect width="1280" height="1120" fill="#fafaf9"/>
+  <text class="f" x="640" y="34" text-anchor="middle" fill="#0c0a09" font-size="20" font-weight="700">检索全流程 · 具体调用（LLM / Embedding / Milvus）</text>
+  <text class="f" x="640" y="56" text-anchor="middle" fill="#57534e" font-size="12">色块按「调用类型」区分 · 框内：输入 → 调用 → 输出</text>
+
+  <!-- legend: strong distinct colors -->
+  <rect x="36" y="72" width="1208" height="44" rx="10" fill="#fff" stroke="#e7e5e4" stroke-width="1.5"/>
+  <rect x="52" y="84" width="18" height="18" rx="4" fill="#78716c"/>
+  <text class="f" x="78" y="98" fill="#292524" font-size="12" font-weight="600">输入/日志</text>
+  <rect x="180" y="84" width="18" height="18" rx="4" fill="#ea580c"/>
+  <text class="f" x="206" y="98" fill="#292524" font-size="12" font-weight="600">LLM 改写</text>
+  <rect x="310" y="84" width="18" height="18" rx="4" fill="#7c3aed"/>
+  <text class="f" x="336" y="98" fill="#292524" font-size="12" font-weight="600">Embedding</text>
+  <rect x="450" y="84" width="18" height="18" rx="4" fill="#2563eb"/>
+  <text class="f" x="476" y="98" fill="#292524" font-size="12" font-weight="600">Milvus 向量</text>
+  <rect x="600" y="84" width="18" height="18" rx="4" fill="#0891b2"/>
+  <text class="f" x="626" y="98" fill="#292524" font-size="12" font-weight="600">关键词检索</text>
+  <rect x="750" y="84" width="18" height="18" rx="4" fill="#16a34a"/>
+  <text class="f" x="776" y="98" fill="#292524" font-size="12" font-weight="600">融合/拼装</text>
+  <rect x="890" y="84" width="18" height="18" rx="4" fill="#db2777"/>
+  <text class="f" x="916" y="98" fill="#292524" font-size="12" font-weight="600">Rerank</text>
+  <rect x="1010" y="84" width="18" height="18" rx="4" fill="#d97706"/>
+  <text class="f" x="1036" y="98" fill="#292524" font-size="12" font-weight="600">LLM 生成</text>
+  <rect x="1150" y="84" width="18" height="18" rx="4" fill="#0c0a09"/>
+  <text class="f" x="1176" y="98" fill="#292524" font-size="12" font-weight="600">产出</text>
+
+  <!-- 0 -->
+  <rect x="80" y="136" width="1120" height="64" rx="12" fill="#e7e5e4" stroke="#57534e" stroke-width="2.5"/>
+  <rect x="80" y="136" width="10" height="64" rx="2" fill="#57534e"/>
+  <text class="f" x="106" y="162" fill="#1c1917" font-size="14" font-weight="700">0. 输入（应用）</text>
+  <text class="f" x="106" y="184" fill="#292524" font-size="13">user_question · chat_history · user.acl　→　不调外部服务，只准备参数</text>
+  <line x1="640" y1="200" x2="640" y2="218" stroke="#292524" stroke-width="2.5" marker-end="url(#arr)"/>
+
+  <!-- 1 LLM rewrite - orange -->
+  <rect x="80" y="218" width="1120" height="108" rx="12" fill="#ffedd5" stroke="#ea580c" stroke-width="3"/>
+  <rect x="80" y="218" width="10" height="108" rx="2" fill="#ea580c"/>
+  <text class="f" x="106" y="246" fill="#9a3412" font-size="15" font-weight="700">1. 指代消解 + 改写 Query　→　调用 LLM（通常 1 次，不是 Agent）</text>
+  <text class="f" x="106" y="272" fill="#292524" font-size="13">输入：history + user_question</text>
+  <text class="f" x="106" y="294" fill="#292524" font-size="13">调用：llm.chat(rewrite_prompt)　｜　消解指代、改成检索句、禁编造实体、只输出问句</text>
+  <text class="f" x="106" y="312" fill="#c2410c" font-size="13" font-weight="700">输出：rewrite_query　｜　original 写入日志</text>
+  <line x1="640" y1="326" x2="640" y2="344" stroke="#292524" stroke-width="2.5" marker-end="url(#arr)"/>
+
+  <!-- 2 Embedding - purple -->
+  <rect x="80" y="344" width="1120" height="88" rx="12" fill="#ede9fe" stroke="#7c3aed" stroke-width="3"/>
+  <rect x="80" y="344" width="10" height="88" rx="2" fill="#7c3aed"/>
+  <text class="f" x="106" y="372" fill="#5b21b6" font-size="15" font-weight="700">2. 问题向量化　→　调用 Embedding（与入库同一套）</text>
+  <text class="f" x="106" y="398" fill="#292524" font-size="13">输入：rewrite_query（不要嵌带「它」的原句）</text>
+  <text class="f" x="106" y="418" fill="#6d28d9" font-size="13" font-weight="700">调用：q_vec = embedding.encode(rewrite_query)　→　输出 dim 一致的向量</text>
+  <line x1="640" y1="432" x2="640" y2="450" stroke="#292524" stroke-width="2.5" marker-end="url(#arr)"/>
+
+  <!-- 3a milvus blue / 3b cyan -->
+  <rect x="80" y="450" width="540" height="150" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="3"/>
+  <rect x="80" y="450" width="10" height="150" rx="2" fill="#2563eb"/>
+  <text class="f" x="106" y="478" fill="#1e3a8a" font-size="15" font-weight="700">3a. 稠密召回　→　Milvus.search</text>
+  <text class="f" x="106" y="506" fill="#292524" font-size="12">输入：q_vec · limit=20 · filter=acl</text>
+  <text class="f" x="106" y="528" fill="#292524" font-size="12">调用：client.search(data=[q_vec], anns_field=embedding,</text>
+  <text class="f" x="106" y="548" fill="#292524" font-size="12">　　　filter=&#39;acl in [...]&#39;, output_fields=[text, doc_id...])</text>
+  <text class="f" x="106" y="576" fill="#1d4ed8" font-size="13" font-weight="700">输出：dense_hits[] = {id, score, text, doc_id...}</text>
+
+  <rect x="660" y="450" width="540" height="150" rx="12" fill="#cffafe" stroke="#0891b2" stroke-width="3"/>
+  <rect x="660" y="450" width="10" height="150" rx="2" fill="#0891b2"/>
+  <text class="f" x="686" y="478" fill="#155e75" font-size="15" font-weight="700">3b. 稀疏召回　→　BM25 / ES（可选）</text>
+  <text class="f" x="686" y="506" fill="#292524" font-size="12">输入：同一句 rewrite_query · limit=20 · 同一 acl</text>
+  <text class="f" x="686" y="528" fill="#292524" font-size="12">调用：keyword_search(rewrite_query, filter=acl)</text>
+  <text class="f" x="686" y="548" fill="#292524" font-size="12">或 Milvus 稀疏字段 search</text>
+  <text class="f" x="686" y="576" fill="#0e7490" font-size="13" font-weight="700">输出：sparse_hits[]</text>
+
+  <line x1="350" y1="600" x2="350" y2="628" stroke="#292524" stroke-width="2.5" marker-end="url(#arr)"/>
+  <line x1="930" y1="600" x2="930" y2="628" stroke="#292524" stroke-width="2.5" marker-end="url(#arr)"/>
+  <line x1="350" y1="628" x2="930" y2="628" stroke="#292524" stroke-width="2.5"/>
+  <line x1="640" y1="628" x2="640" y2="646" stroke="#292524" stroke-width="2.5" marker-end="url(#arr)"/>
+
+  <!-- 4 green fuse / 5 pink rerank -->
+  <rect x="80" y="646" width="540" height="96" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="3"/>
+  <rect x="80" y="646" width="10" height="96" rx="2" fill="#16a34a"/>
+  <text class="f" x="106" y="674" fill="#14532d" font-size="15" font-weight="700">4. 融合　→　应用代码 RRF（不调 LLM）</text>
+  <text class="f" x="106" y="700" fill="#292524" font-size="12">输入：两路 id 列表　｜　rrf_fuse(k=60) → 前 20</text>
+  <text class="f" x="106" y="722" fill="#15803d" font-size="13" font-weight="700">输出：candidates[]（含 text）</text>
+
+  <rect x="660" y="646" width="540" height="96" rx="12" fill="#fce7f3" stroke="#db2777" stroke-width="3"/>
+  <rect x="660" y="646" width="10" height="96" rx="2" fill="#db2777"/>
+  <text class="f" x="686" y="674" fill="#9d174d" font-size="15" font-weight="700">5. 精排　→　Rerank 模型 / API</text>
+  <text class="f" x="686" y="700" fill="#292524" font-size="12">输入：(rewrite_query, chunk.text) 逐条打分</text>
+  <text class="f" x="686" y="722" fill="#be185d" font-size="13" font-weight="700">输出：top_chunks[]（Top-3～5）｜非 Milvus</text>
+
+  <line x1="350" y1="742" x2="350" y2="770" stroke="#292524" stroke-width="2.5"/>
+  <line x1="930" y1="742" x2="930" y2="770" stroke="#292524" stroke-width="2.5"/>
+  <line x1="350" y1="770" x2="930" y2="770" stroke="#292524" stroke-width="2.5"/>
+  <line x1="640" y1="770" x2="640" y2="788" stroke="#292524" stroke-width="2.5" marker-end="url(#arr)"/>
+
+  <!-- 6 green prompt / 7 amber generate -->
+  <rect x="80" y="788" width="540" height="108" rx="12" fill="#dcfce7" stroke="#15803d" stroke-width="3"/>
+  <rect x="80" y="788" width="10" height="108" rx="2" fill="#15803d"/>
+  <text class="f" x="106" y="816" fill="#14532d" font-size="15" font-weight="700">6. 拼 Prompt　→　应用代码</text>
+  <text class="f" x="106" y="842" fill="#292524" font-size="12">系统说明（不足则不编）+ 资料[1][2]…</text>
+  <text class="f" x="106" y="862" fill="#292524" font-size="12">+ 用户原问题（生成侧可用 original）</text>
+  <text class="f" x="106" y="882" fill="#166534" font-size="13" font-weight="700">输出：prompt 字符串</text>
+
+  <rect x="660" y="788" width="540" height="108" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="3"/>
+  <rect x="660" y="788" width="10" height="108" rx="2" fill="#d97706"/>
+  <text class="f" x="686" y="816" fill="#92400e" font-size="15" font-weight="700">7. 生成答案　→　再调 LLM</text>
+  <text class="f" x="686" y="842" fill="#292524" font-size="12">输入：prompt　｜　llm.chat(..., temperature 0～0.3)</text>
+  <text class="f" x="686" y="862" fill="#292524" font-size="12">可选：校验角标 ∈ 本轮资料编号</text>
+  <text class="f" x="686" y="882" fill="#b45309" font-size="13" font-weight="700">输出：answer</text>
+
+  <line x1="640" y1="896" x2="640" y2="914" stroke="#292524" stroke-width="2.5" marker-end="url(#arr)"/>
+
+  <!-- 8 black -->
+  <rect x="80" y="914" width="1120" height="68" rx="12" fill="#0c0a09"/>
+  <text class="f" x="106" y="944" fill="#fafaf9" font-size="15" font-weight="700">8. 返回 + 打日志</text>
+  <text class="f" x="106" y="968" fill="#d6d3d1" font-size="13">返回 answer　｜　日志：original / rewrite_query / hit_doc_ids / scores / answer / latency</text>
+
+  <text class="f" x="640" y="1020" text-anchor="middle" fill="#44403c" font-size="13" font-weight="600">主路径调用：LLM×2（改写橙 + 生成琥珀）· Embedding×1（紫）· Milvus×1（蓝）· 可选关键词青 / Rerank 粉</text>
+  <text class="f" x="640" y="1044" text-anchor="middle" fill="#78716c" font-size="12">不是 Agent：没有多步 plan 循环；改写固定 1 次 LLM 后进入检索</text>
+  <text class="f" x="640" y="1080" text-anchor="middle" fill="#a8a29e" font-size="11">灰输入 · 橙改写 · 紫向量化 · 蓝Milvus · 青关键词 · 绿融合/拼装 · 粉精排 · 琥珀生成 · 黑产出</text>
+</svg>

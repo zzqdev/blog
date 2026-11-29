@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="1180" viewBox="0 0 1280 1180" role="img" aria-labelledby="title desc">
+  <title id="title">索引全流程 · 具体调用（Embedding / Milvus）</title>
+  <desc id="desc">从文档到可检索：重点标出 ANN、HNSW、COSINE、load 的调用顺序</desc>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 1 L9 5 L0 9 z" fill="#292524"/>
+    </marker>
+    <style>
+      .f{font-family:ui-sans-serif,system-ui,-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+    </style>
+  </defs>
+
+  <rect width="1280" height="1180" fill="#fafaf9"/>
+  <text class="f" x="640" y="34" text-anchor="middle" fill="#0c0a09" font-size="20" font-weight="700">索引全流程 · 具体调用（重点：ANN / HNSW / COSINE / load）</text>
+  <text class="f" x="640" y="56" text-anchor="middle" fill="#57534e" font-size="12">色块按调用类型 · 右侧框解释「这个词是干什么的」</text>
+
+  <rect x="36" y="72" width="1208" height="40" rx="10" fill="#fff" stroke="#e7e5e4"/>
+  <rect x="52" y="82" width="16" height="16" rx="3" fill="#78716c"/><text class="f" x="74" y="95" fill="#292524" font-size="11" font-weight="600">解析切分</text>
+  <rect x="160" y="82" width="16" height="16" rx="3" fill="#7c3aed"/><text class="f" x="182" y="95" fill="#292524" font-size="11" font-weight="600">Embedding</text>
+  <rect x="290" y="82" width="16" height="16" rx="3" fill="#2563eb"/><text class="f" x="312" y="95" fill="#292524" font-size="11" font-weight="600">Milvus 写库</text>
+  <rect x="430" y="82" width="16" height="16" rx="3" fill="#db2777"/><text class="f" x="452" y="95" fill="#292524" font-size="11" font-weight="600">建 ANN 索引</text>
+  <rect x="560" y="82" width="16" height="16" rx="3" fill="#d97706"/><text class="f" x="582" y="95" fill="#292524" font-size="11" font-weight="600">load</text>
+  <rect x="660" y="82" width="16" height="16" rx="3" fill="#16a34a"/><text class="f" x="682" y="95" fill="#292524" font-size="11" font-weight="600">可 search</text>
+  <rect x="780" y="82" width="16" height="16" rx="3" fill="#0891b2"/><text class="f" x="802" y="95" fill="#292524" font-size="11" font-weight="600">概念说明</text>
+
+  <!-- 0-2 left column pipeline -->
+  <rect x="48" y="130" width="720" height="70" rx="12" fill="#e7e5e4" stroke="#57534e" stroke-width="2.5"/>
+  <text class="f" x="68" y="158" fill="#1c1917" font-size="14" font-weight="700">0～2. 文档 → 解析/清洗 → Chunk + 元数据</text>
+  <text class="f" x="68" y="182" fill="#292524" font-size="12">应用本地完成；输出：chunk.text + doc_id/title/source/acl/chunk_index</text>
+
+  <line x1="408" y1="200" x2="408" y2="218" stroke="#292524" stroke-width="2.5" marker-end="url(#arr)"/>
+
+  <rect x="48" y="218" width="720" height="88" rx="12" fill="#ede9fe" stroke="#7c3aed" stroke-width="3"/>
+  <rect x="48" y="218" width="10" height="88" rx="2" fill="#7c3aed"/>
+  <text class="f" x="74" y="246" fill="#5b21b6" font-size="14" font-weight="700">3. 调用 Embedding 模型</text>
+  <text class="f" x="74" y="270" fill="#292524" font-size="12">vec = embedding.encode(chunk.text)　｜　dim 如 1024，与后面 Collection 一致</text>
+  <text class="f" x="74" y="292" fill="#6d28d9" font-size="12" font-weight="700">铁律：以后查询也必须用同一模型（同一坐标系）</text>
+
+  <line x1="408" y1="306" x2="408" y2="324" stroke="#292524" stroke-width="2.5" marker-end="url(#arr)"/>
+
+  <rect x="48" y="324" width="720" height="100" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="3"/>
+  <rect x="48" y="324" width="10" height="100" rx="2" fill="#2563eb"/>
+  <text class="f" x="74" y="352" fill="#1e3a8a" font-size="14" font-weight="700">4. 调用 Milvus：建表 + insert</text>
+  <text class="f" x="74" y="376" fill="#292524" font-size="12">create_collection(schema)　｜　字段：id, embedding FLOAT_VECTOR(dim), text, 元数据</text>
+  <text class="f" x="74" y="398" fill="#292524" font-size="12">insert(entities)　→　向量+原文进库，但此时还只是「堆着的数据」</text>
+  <text class="f" x="74" y="418" fill="#1d4ed8" font-size="12" font-weight="700">还不能高效近邻搜 → 下一步要建 ANN 索引</text>
+
+  <line x1="408" y1="424" x2="408" y2="442" stroke="#292524" stroke-width="2.5" marker-end="url(#arr)"/>
+
+  <!-- HNSW COSINE - pink highlight -->
+  <rect x="48" y="442" width="720" height="150" rx="12" fill="#fce7f3" stroke="#db2777" stroke-width="3"/>
+  <rect x="48" y="442" width="10" height="150" rx="2" fill="#db2777"/>
+  <text class="f" x="74" y="470" fill="#9d174d" font-size="14" font-weight="700">5. 调用 Milvus：create_index → 建 ANN（HNSW）+ 选 metric（COSINE）</text>
+  <text class="f" x="74" y="496" fill="#292524" font-size="12">create_index(field="embedding", index_type="HNSW", metric_type="COSINE",</text>
+  <text class="f" x="74" y="516" fill="#292524" font-size="12">　　　　　　　params={M:16, efConstruction:200})</text>
+  <text class="f" x="74" y="542" fill="#be185d" font-size="12" font-weight="700">ANN = 近似近邻：用索引结构加速，不必每次暴力扫全表</text>
+  <text class="f" x="74" y="564" fill="#be185d" font-size="12" font-weight="700">HNSW = 一种图索引；COSINE = 用余弦衡量「多像」</text>
+  <text class="f" x="74" y="586" fill="#831843" font-size="12">建完索引 ≠ 能搜：还必须 load</text>
+
+  <line x1="408" y1="592" x2="408" y2="610" stroke="#292524" stroke-width="2.5" marker-end="url(#arr)"/>
+
+  <!-- load amber -->
+  <rect x="48" y="610" width="720" height="100" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="3"/>
+  <rect x="48" y="610" width="10" height="100" rx="2" fill="#d97706"/>
+  <text class="f" x="74" y="638" fill="#92400e" font-size="14" font-weight="700">6. 调用 Milvus：load_collection</text>
+  <text class="f" x="74" y="664" fill="#292524" font-size="12">load_collection("rag_chunks")　→　把索引/数据加载到可查询状态（常进内存）</text>
+  <text class="f" x="74" y="690" fill="#b45309" font-size="13" font-weight="700">没 load：search 会失败或不稳定｜服务重启后往往要再 load</text>
+
+  <line x1="408" y1="710" x2="408" y2="728" stroke="#292524" stroke-width="2.5" marker-end="url(#arr)"/>
+
+  <!-- ready green -->
+  <rect x="48" y="728" width="720" height="100" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="3"/>
+  <rect x="48" y="728" width="10" height="100" rx="2" fill="#16a34a"/>
+  <text class="f" x="74" y="756" fill="#14532d" font-size="14" font-weight="700">7. 此时才可 search（在线检索侧调用）</text>
+  <text class="f" x="74" y="782" fill="#292524" font-size="12">search(data=[q_vec], anns_field="embedding", limit=k,</text>
+  <text class="f" x="74" y="802" fill="#292524" font-size="12">　　　 metric 与建索一致=COSINE，search_params 可设 ef=64)</text>
+  <text class="f" x="74" y="822" fill="#15803d" font-size="12" font-weight="700">顺序口诀：insert → create_index(HNSW+COSINE) → load → search</text>
+
+  <!-- right concept cards -->
+  <rect x="800" y="130" width="440" height="150" rx="12" fill="#cffafe" stroke="#0891b2" stroke-width="2.5"/>
+  <text class="f" x="820" y="158" fill="#155e75" font-size="14" font-weight="700">ANN 是什么</text>
+  <text class="f" x="820" y="184" fill="#292524" font-size="12">Approximate Nearest Neighbor</text>
+  <text class="f" x="820" y="206" fill="#292524" font-size="12">近似最近邻：用一点精度换速度</text>
+  <text class="f" x="820" y="228" fill="#292524" font-size="12">向量一多，不能每次全表两两比</text>
+  <text class="f" x="820" y="250" fill="#0e7490" font-size="12" font-weight="700">HNSW / IVF 都是 ANN 的实现</text>
+  <text class="f" x="820" y="270" fill="#0e7490" font-size="12" font-weight="700">「建索引」= 搭好这套加速结构</text>
+
+  <rect x="800" y="300" width="440" height="170" rx="12" fill="#fce7f3" stroke="#db2777" stroke-width="2.5"/>
+  <text class="f" x="820" y="328" fill="#9d174d" font-size="14" font-weight="700">HNSW 是什么</text>
+  <text class="f" x="820" y="354" fill="#292524" font-size="12">Hierarchical NSW：多层近邻图</text>
+  <text class="f" x="820" y="376" fill="#292524" font-size="12">插入时在图上连边（efConstruction）</text>
+  <text class="f" x="820" y="398" fill="#292524" font-size="12">查询时沿着图走（ef 越大越准越慢）</text>
+  <text class="f" x="820" y="420" fill="#292524" font-size="12">起步参数：M=16, efConstruction=200</text>
+  <text class="f" x="820" y="442" fill="#be185d" font-size="12" font-weight="700">中小规模、要效果 → 默认选它</text>
+  <text class="f" x="820" y="462" fill="#831843" font-size="12">权衡：召回好，内存占用更高</text>
+
+  <rect x="800" y="490" width="440" height="170" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5"/>
+  <text class="f" x="820" y="518" fill="#1e3a8a" font-size="14" font-weight="700">COSINE 是什么</text>
+  <text class="f" x="820" y="544" fill="#292524" font-size="12">余弦相似度：看方向是否接近</text>
+  <text class="f" x="820" y="566" fill="#292524" font-size="12">分数越接近 1 越相似（常见读法）</text>
+  <text class="f" x="820" y="588" fill="#292524" font-size="12">建索引 metric = 查询 metric，必须一致</text>
+  <text class="f" x="820" y="610" fill="#1d4ed8" font-size="12" font-weight="700">文本语义检索起步优先 COSINE</text>
+  <text class="f" x="820" y="632" fill="#1e40af" font-size="12">对比：IP↑相似；L2↓越相似（别混）</text>
+  <text class="f" x="820" y="652" fill="#1e40af" font-size="12">别死磕绝对分，先看排序+原文</text>
+
+  <rect x="800" y="680" width="440" height="148" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>
+  <text class="f" x="820" y="708" fill="#92400e" font-size="14" font-weight="700">load 是什么</text>
+  <text class="f" x="820" y="734" fill="#292524" font-size="12">把 Collection 载入可查询状态</text>
+  <text class="f" x="820" y="756" fill="#292524" font-size="12">通常加载到内存，search 才稳</text>
+  <text class="f" x="820" y="778" fill="#b45309" font-size="12" font-weight="700">只 insert / 只 create_index 都不够</text>
+  <text class="f" x="820" y="800" fill="#b45309" font-size="12" font-weight="700">漏 load = 联调最常见坑之一</text>
+
+  <!-- bottom order -->
+  <rect x="48" y="856" width="1192" height="100" rx="12" fill="#0c0a09"/>
+  <text class="f" x="68" y="888" fill="#fafaf9" font-size="15" font-weight="700">调用顺序（背下来）</text>
+  <text class="f" x="68" y="916" fill="#e7e5e4" font-size="14">create_collection → insert → create_index(HNSW, COSINE) → load_collection → （在线）search</text>
+  <text class="f" x="68" y="940" fill="#a8a29e" font-size="12">换 Embedding 模型 = 旧向量作废 → 全量重嵌 + 重建索引 + 再 load</text>
+
+  <rect x="48" y="980" width="1192" height="160" rx="12" fill="#fff" stroke="#d6d3d1" stroke-width="2"/>
+  <text class="f" x="68" y="1012" fill="#0c0a09" font-size="14" font-weight="700">伪代码骨架</text>
+  <text class="f" x="68" y="1040" fill="#292524" font-size="12">client.create_collection("rag_chunks", schema)　　# dim 与模型一致</text>
+  <text class="f" x="68" y="1062" fill="#292524" font-size="12">client.insert("rag_chunks", entities)　　　　　　# embedding + text + 元数据</text>
+  <text class="f" x="68" y="1084" fill="#292524" font-size="12">client.create_index(..., index_type="HNSW", metric_type="COSINE", params={M:16, efConstruction:200})</text>
+  <text class="f" x="68" y="1106" fill="#292524" font-size="12">client.load_collection("rag_chunks")　　　　　　# 然后才能稳定 search</text>
+  <text class="f" x="68" y="1128" fill="#57534e" font-size="12">search_params 示例：{ef: 64}　｜　metric 必须仍是 COSINE</text>
+</svg>

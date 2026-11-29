@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="1220" viewBox="0 0 1280 1220" role="img" aria-labelledby="title desc">
+  <title id="title">索引举例 · 自然语言走一遍</title>
+  <desc id="desc">把《差旅报销管理制度》入库：人话解释 ANN HNSW COSINE load</desc>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 1 L9 5 L0 9 z" fill="#292524"/>
+    </marker>
+    <style>
+      .f{font-family:ui-sans-serif,system-ui,-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+    </style>
+  </defs>
+
+  <rect width="1280" height="1220" fill="#fafaf9"/>
+  <text class="f" x="640" y="34" text-anchor="middle" fill="#0c0a09" font-size="20" font-weight="700">索引举例 · 用自然语言走一遍</text>
+  <text class="f" x="640" y="56" text-anchor="middle" fill="#57534e" font-size="12">场景：把《差旅报销管理制度.pdf》变成可检索知识｜重点：ANN / HNSW / COSINE / load</text>
+
+  <rect x="36" y="72" width="1208" height="40" rx="10" fill="#fff" stroke="#e7e5e4"/>
+  <rect x="52" y="82" width="16" height="16" rx="3" fill="#78716c"/><text class="f" x="74" y="95" fill="#292524" font-size="11" font-weight="600">场景/切分</text>
+  <rect x="170" y="82" width="16" height="16" rx="3" fill="#7c3aed"/><text class="f" x="192" y="95" fill="#292524" font-size="11" font-weight="600">Embedding</text>
+  <rect x="300" y="82" width="16" height="16" rx="3" fill="#2563eb"/><text class="f" x="322" y="95" fill="#292524" font-size="11" font-weight="600">insert</text>
+  <rect x="410" y="82" width="16" height="16" rx="3" fill="#db2777"/><text class="f" x="432" y="95" fill="#292524" font-size="11" font-weight="600">HNSW+COSINE</text>
+  <rect x="580" y="82" width="16" height="16" rx="3" fill="#d97706"/><text class="f" x="602" y="95" fill="#292524" font-size="11" font-weight="600">load</text>
+  <rect x="680" y="82" width="16" height="16" rx="3" fill="#16a34a"/><text class="f" x="702" y="95" fill="#292524" font-size="11" font-weight="600">可检索</text>
+
+  <!-- scene -->
+  <rect x="80" y="130" width="1120" height="80" rx="12" fill="#e7e5e4" stroke="#57534e" stroke-width="2.5"/>
+  <text class="f" x="100" y="158" fill="#1c1917" font-size="14" font-weight="700">场景</text>
+  <text class="f" x="100" y="182" fill="#292524" font-size="13">要入库的文件：《差旅报销管理制度.pdf》　｜　目标：之后员工能搜「附件要交什么」之类问题</text>
+  <text class="f" x="100" y="200" fill="#44403c" font-size="12">假设 Embedding 模型 dim=1024；权限 acl=employee</text>
+  <line x1="640" y1="210" x2="640" y2="228" stroke="#292524" stroke-width="2.5" marker-end="url(#arr)"/>
+
+  <!-- parse chunk -->
+  <rect x="80" y="228" width="1120" height="96" rx="12" fill="#e7e5e4" stroke="#57534e" stroke-width="2.5"/>
+  <text class="f" x="100" y="256" fill="#1c1917" font-size="14" font-weight="700">① 解析 + 切分（应用本地，还没碰 Milvus）</text>
+  <text class="f" x="100" y="282" fill="#292524" font-size="13">人话：把 PDF 变成干净文字，按标题切成多段。例如切出「附件材料清单」「发票要求」等 Chunk。</text>
+  <text class="f" x="100" y="306" fill="#44403c" font-size="12">每段挂上：doc_id=travel_policy · title=… · acl=employee · chunk_index=0,1,2…</text>
+  <line x1="640" y1="324" x2="640" y2="342" stroke="#292524" stroke-width="2.5" marker-end="url(#arr)"/>
+
+  <!-- embedding -->
+  <rect x="80" y="342" width="1120" height="96" rx="12" fill="#ede9fe" stroke="#7c3aed" stroke-width="3"/>
+  <rect x="80" y="342" width="10" height="96" rx="2" fill="#7c3aed"/>
+  <text class="f" x="106" y="370" fill="#5b21b6" font-size="14" font-weight="700">② 调用 Embedding：每段文字 → 一串数字</text>
+  <text class="f" x="106" y="396" fill="#292524" font-size="13">人话：把「附件材料清单」那段变成 1024 维向量。语义相近的段落，数字会比较「靠近」。</text>
+  <text class="f" x="106" y="420" fill="#6d28d9" font-size="13" font-weight="700">调用：vec = embedding.encode(chunk.text)　｜　以后提问也必须用同一模型</text>
+  <line x1="640" y1="438" x2="640" y2="456" stroke="#292524" stroke-width="2.5" marker-end="url(#arr)"/>
+
+  <!-- insert -->
+  <rect x="80" y="456" width="1120" height="100" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="3"/>
+  <rect x="80" y="456" width="10" height="100" rx="2" fill="#2563eb"/>
+  <text class="f" x="106" y="484" fill="#1e3a8a" font-size="14" font-weight="700">③ 调用 Milvus.insert：把向量 + 原文塞进表</text>
+  <text class="f" x="106" y="510" fill="#292524" font-size="13">人话：表里每一行 = 一段知识。既要存向量（用来比像不像），也要存 text（以后拼进 Prompt）。</text>
+  <text class="f" x="106" y="534" fill="#1d4ed8" font-size="13" font-weight="700">调用：insert({id, embedding:vec, text, doc_id, acl, ...})　｜　此时还只是「数据在盘里」，搜起来很慢或不稳</text>
+  <line x1="640" y1="556" x2="640" y2="574" stroke="#292524" stroke-width="2.5" marker-end="url(#arr)"/>
+
+  <!-- ANN HNSW COSINE -->
+  <rect x="80" y="574" width="1120" height="150" rx="12" fill="#fce7f3" stroke="#db2777" stroke-width="3"/>
+  <rect x="80" y="574" width="10" height="150" rx="2" fill="#db2777"/>
+  <text class="f" x="106" y="602" fill="#9d174d" font-size="14" font-weight="700">④ 调用 create_index：搭 ANN 加速结构（HNSW）并选定「怎么比像」（COSINE）</text>
+  <text class="f" x="106" y="628" fill="#292524" font-size="13">人话·ANN：文档一多，不能每次拿问题去和全部段落两两比，要先搭一座「近邻捷径网」。</text>
+  <text class="f" x="106" y="650" fill="#292524" font-size="13">人话·HNSW：这种捷径网的一种（图索引）。人话·COSINE：用余弦看方向是否接近，越接近 1 越像。</text>
+  <text class="f" x="106" y="676" fill="#be185d" font-size="13" font-weight="700">调用：create_index(field="embedding", index_type="HNSW", metric_type="COSINE",</text>
+  <text class="f" x="106" y="698" fill="#be185d" font-size="13" font-weight="700">　　　　　　　　　params={M:16, efConstruction:200})</text>
+  <text class="f" x="106" y="720" fill="#831843" font-size="12">注意：建完索引还不等于能搜——还差 load</text>
+  <line x1="640" y1="724" x2="640" y2="742" stroke="#292524" stroke-width="2.5" marker-end="url(#arr)"/>
+
+  <!-- load -->
+  <rect x="80" y="742" width="1120" height="100" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="3"/>
+  <rect x="80" y="742" width="10" height="100" rx="2" fill="#d97706"/>
+  <text class="f" x="106" y="770" fill="#92400e" font-size="14" font-weight="700">⑤ 调用 load_collection：把索引「端上桌」才能点菜</text>
+  <text class="f" x="106" y="796" fill="#292524" font-size="13">人话：HNSW 图已经建好，但要 load 进可查询状态（常在内存）后，search 才稳定。</text>
+  <text class="f" x="106" y="820" fill="#b45309" font-size="13" font-weight="700">调用：load_collection("rag_chunks")　｜　漏这一步 = 联调最常见翻车</text>
+  <line x1="640" y1="842" x2="640" y2="860" stroke="#292524" stroke-width="2.5" marker-end="url(#arr)"/>
+
+  <!-- ready -->
+  <rect x="80" y="860" width="1120" height="120" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="3"/>
+  <rect x="80" y="860" width="10" height="120" rx="2" fill="#16a34a"/>
+  <text class="f" x="106" y="888" fill="#14532d" font-size="14" font-weight="700">⑥ 现在可以检索了（在线侧，示意）</text>
+  <text class="f" x="106" y="914" fill="#292524" font-size="13">人话：员工问附件问题时，把问题也 embed 成向量，在 HNSW 图上按 COSINE 找近邻，再带回 text。</text>
+  <text class="f" x="106" y="938" fill="#15803d" font-size="13" font-weight="700">调用：search(data=[q_vec], limit=5, metric=COSINE, search_params={ef:64}, filter=acl...)</text>
+  <text class="f" x="106" y="962" fill="#166534" font-size="12">若命中「附件材料清单」那段 → 索引这条链路就算跑通了</text>
+
+  <rect x="80" y="1008" width="1120" height="180" rx="12" fill="#0c0a09"/>
+  <text class="f" x="100" y="1040" fill="#fafaf9" font-size="14" font-weight="700">这一趟名词对照（用人话记）</text>
+  <text class="f" x="100" y="1068" fill="#e7e5e4" font-size="13">ANN　＝　不暴力扫全表，用近似结构加速找近邻</text>
+  <text class="f" x="100" y="1092" fill="#e7e5e4" font-size="13">HNSW　＝　ANN 的一种实现（近邻图）；create_index 时 index_type="HNSW"</text>
+  <text class="f" x="100" y="1116" fill="#e7e5e4" font-size="13">COSINE　＝　「像不像」的尺子；create_index / search 的 metric 都要写 COSINE</text>
+  <text class="f" x="100" y="1140" fill="#e7e5e4" font-size="13">load　＝　把 Collection 载入可查询状态；insert 和 create_index 之后必须做</text>
+  <text class="f" x="100" y="1168" fill="#a8a29e" font-size="12">顺序：切分 → embed → insert → create_index(HNSW+COSINE) → load → 才能 search</text>
+</svg>
