@@ -34,6 +34,10 @@ export default defineConfig({
 						{ label: 'AI 编程入门', slug: 'ai' },
 						{ label: 'Cursor 使用备忘', slug: 'ai/cursor-tips' },
 						{
+							label: 'Skills',
+							items: [{ label: '文章目录', slug: 'ai/skills' }],
+						},
+						{
 							label: 'SDD',
 							items: [
 								{ label: '文章目录', slug: 'ai/sdd' },
