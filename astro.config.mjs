@@ -35,7 +35,14 @@ export default defineConfig({
 						{ label: 'Cursor 使用备忘', slug: 'ai/cursor-tips' },
 						{
 							label: 'Skills',
-							items: [{ label: '文章目录', slug: 'ai/skills' }],
+							items: [
+								{ label: '文章目录', slug: 'ai/skills' },
+								{ label: '01 基础模块内容', slug: 'ai/skills/01-base-module' },
+								{ label: '02 技术方案写作', slug: 'ai/skills/02-tech-solution-writing' },
+								{ label: '03 门禁式 Spec 开发', slug: 'ai/skills/03-gated-spec-dev' },
+								{ label: '04 证据式变更收尾', slug: 'ai/skills/04-change-handoff' },
+								{ label: '05 第三方接入指南写作', slug: 'ai/skills/05-integration-setup-guide' },
+							],
 						},
 						{
 							label: 'SDD',
